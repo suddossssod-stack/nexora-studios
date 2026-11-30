@@ -19,9 +19,7 @@ import {
   Users,
   Wallet,
   X,
-} from 'lucide-react';
-
-type AppView = 'landing' | 'workspace';
+} from 'lucide-react';type AppView = 'landing' | 'workspace' | 'pricing';
 
 type ServiceCardProps = {
   icon: typeof MessageCircle;
@@ -58,22 +56,19 @@ const services: ServiceCardProps[] = [
     actionLabel: 'Copy handle',
   },
 ];
-
-function App() {
+  function App() {
   const [view, setView] = useState<AppView>('landing');
 
   return (
     <main className="app-shell">
       {view === 'landing' ? (
-        <LandingView onEnter={() => setView('workspace')} />
+        <LandingView onEnter={() => setView('workspace')} onPricing={() => setView('pricing')} />
       ) : (
-        <WorkspaceView onBack={() => setView('landing')} />
+        view === 'pricing' ? <PricingView onBack={() => setView('landing')} /> : <WorkspaceView onBack={() => setView('landing')} />
       )}
     </main>
   );
-}
-
-function LandingView({ onEnter }: { onEnter: () => void }) {
+}function LandingView({ onEnter, onPricing }: { onEnter: () => void; onPricing: () => void }) {
   return (
     <section className="landing-screen">
       <div className="landing-backdrop" aria-hidden="true">
@@ -92,7 +87,7 @@ function LandingView({ onEnter }: { onEnter: () => void }) {
             <small>STUDIOS</small>
           </span>
         </button>
-        <div className="header-status"><span className="status-dot" /> Systems online</div>
+        <div className="landing-header-actions"><button className="text-button header-pricing" onClick={onPricing}>Pricing <ArrowUpRight size={14} /></button><div className="header-status"><span className="status-dot" /> Systems online</div></div>
       </header>
 
       <div className="hero-content content-width">
@@ -138,6 +133,48 @@ function Capability({ icon: Icon, label, detail }: { icon: typeof MessageCircle;
       <Icon size={22} strokeWidth={1.5} />
       <span><strong>{label}</strong><small>{detail}</small></span>
     </div>
+  );
+}function PricingView({ onBack }: { onBack: () => void }) {
+  const plans: { icon: typeof MessageCircle; category: string; title: string; description: string; usd: string; eur: string; note?: string }[] = [
+    { icon: MessageCircle, category: 'Community', title: 'Discord Server', description: 'A welcoming Discord home for your community.', usd: '$0.99', eur: '€0.91' },
+    { icon: Blocks, category: 'Minecraft', title: 'Minecraft Plugin', description: 'A custom plugin to add something special to your server.', usd: '$3.99', eur: '€3.65' },
+    { icon: Server, category: 'Hosting & setup', title: 'Full Server', description: 'A complete Minecraft server tailored to your community.', usd: '$29.99', eur: '€27.47', note: 'Average price. Final cost depends on server size.' },
+  ];
+
+  return (
+    <section className="pricing-screen">
+      <header className="workspace-header content-width">
+        <button className="brand-lockup" onClick={onBack} aria-label="Back to Nexora Studios home">
+          <span className="brand-mark"><Sparkles size={17} strokeWidth={1.8} /></span>
+          <span><strong>NEXORA</strong><small>STUDIOS</small></span>
+        </button>
+        <button className="text-button" onClick={onBack}><MoveRight size={15} /> Back home</button>
+      </header>
+      <div className="pricing-content content-width">
+        <div className="pricing-intro">
+          <p className="eyebrow"><span /> Simple, transparent pricing</p>
+          <h2>Build your world.<br /><em>Know the cost.</em></h2>
+          <p className="workspace-description">Choose the support your community needs. Prices are shown in USD and EUR.</p>
+        </div>
+        <div className="pricing-grid">
+          {plans.map(({ icon: Icon, category, title, description, usd, eur, note }) => (
+            <article className="pricing-card" key={title}>
+              <div className="pricing-icon"><Icon size={21} strokeWidth={1.7} /></div>
+              <span className="section-label">{category}</span>
+              <h3>{title}</h3>
+              <p className="pricing-description">{description}</p>
+              <div className="pricing-values">
+                <div><strong>{usd}</strong><span>USD</span></div>
+                <div><strong>{eur}</strong><span>EUR</span></div>
+              </div>
+              {note && <p className="pricing-note">{note}</p>}
+              <a className="pricing-contact" href="https://discord.gg/q7j3uzN74" target="_blank" rel="noreferrer">Ask about this service <ExternalLink size={14} /></a>
+            </article>
+          ))}
+        </div>
+        <p className="pricing-footnote">Need a server sized to your community? <a href="https://discord.gg/q7j3uzN74" target="_blank" rel="noreferrer">Let’s talk on Discord <ArrowUpRight size={13} /></a></p>
+      </div>
+    </section>
   );
 }
 
